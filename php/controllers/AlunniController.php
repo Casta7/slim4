@@ -1,0 +1,79 @@
+<?php
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+
+class AlunniController
+{
+
+  //show all "alunni"
+  public function index(Request $request, Response $response, $args){
+    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'scuola');
+    $result = $mysqli_connection->query("SELECT * FROM alunni");
+    $results = $result->fetch_all(MYSQLI_ASSOC);
+
+    $response->getBody()->write(json_encode($results));
+    return $response->withHeader("Content-type", "application/json")->withStatus(200);
+  }
+  
+
+  //show a "alunno" by id
+  public function show(Request $request, Response $response, $args){
+    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'scuola');
+    $id = $args['id'];
+    $result = $mysqli_connection->query("SELECT * FROM alunni where ".$id." = id");
+    $results = $result->fetch_all(MYSQLI_ASSOC);
+
+    $response->getBody()->write(json_encode($results));
+    return $response->withHeader("Content-type", "application/json")->withStatus(200);
+  }
+
+  //insert "alunno"
+  public function create(Request $request, Response $response, $args){
+
+    $data = json_decode($request->getBody(), true);
+    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'scuola');
+       
+    $stmt = $mysqli_connection->prepare("INSERT INTO alunni (nome, cognome) VALUES (?, ?)");
+    $stmt->bind_param("ss",   $data['nome'], $data['cognome']);
+    $stmt->execute();
+    
+    $response->getBody()->write(json_encode(['message' => 'Alunno creato con successo']));
+    return $response->withHeader("Content-type", "application/json")->withStatus(201);
+
+  }
+
+  //update datas 
+  public function update(Request $request, Response $response, $args){
+
+    $data = json_decode($request->getBody(), true);
+    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'scuola');
+    $id = $args['id'];
+       
+    $stmt = $mysqli_connection->prepare("UPDATE alunni SET nome = ?, cognome = ? WHERE id = ?");
+    $stmt->bind_param("sss",   $data['nome'], $data['cognome'], $id);
+    $stmt->execute();
+    
+    $response->getBody()->write(json_encode(['message' => 'Alunno creato con successo']));
+    return $response->withHeader("Content-type", "application/json")->withStatus(201);
+
+  }
+
+  //delete bu id 
+  public function destroy(Request $request, Response $response, $args){
+
+    $data = json_decode($request->getBody(), true);
+    $mysqli_connection = new MySQLi('my_mariadb', 'root', 'ciccio', 'scuola');
+    $id = $args['id'];
+       
+    $stmt = $mysqli_connection->prepare("DELETE FROM alunni WHERE id = ?");
+    $stmt->bind_param("s", $id);
+    $stmt->execute();
+    
+    $response->getBody()->write(json_encode(['message' => 'Alunno creato con successo']));
+    return $response->withHeader("Content-type", "application/json")->withStatus(201);
+
+  }
+
+
+
+}
